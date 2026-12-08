@@ -1,0 +1,78 @@
+{
+ "reps": 2000,
+ "setup": "T=240h, t0=120, AR(1) rho=0.6 innov sd 0.02, post sd 0.6, classifier noise sd 0.30, diurnal volume, n_audit=75 per side unless stated",
+ "null_clean (delta=0, bias_shift=0)": {
+  "OLS_naive": {
+   "reject_rate": 0.06,
+   "mean_bias": -0.0004
+  },
+  "OLS_HAC4": {
+   "reject_rate": 0.0615,
+   "mean_bias": -0.0004
+  },
+  "PPI_HAC4": {
+   "reject_rate": 0.058,
+   "mean_bias": -0.0011
+  }
+ },
+ "null_drift (delta=0, bias_shift=-0.12)": {
+  "OLS_naive": {
+   "reject_rate": 0.906,
+   "mean_bias": -0.1204
+  },
+  "OLS_HAC4": {
+   "reject_rate": 0.895,
+   "mean_bias": -0.1204
+  },
+  "PPI_HAC4": {
+   "reject_rate": 0.063,
+   "mean_bias": -0.0004
+  }
+ },
+ "alt (delta=-0.25, bias_shift=+0.08)": {
+  "OLS_naive": {
+   "reject_rate": 0.995,
+   "mean_bias": 0.079
+  },
+  "OLS_HAC4": {
+   "reject_rate": 0.9915,
+   "mean_bias": 0.079
+  },
+  "PPI_HAC4": {
+   "reject_rate": 0.9805,
+   "mean_bias": -0.0011
+  }
+ },
+ "ppi_sensitivity_by_n_audit_per_side": {
+  "20": {
+   "type1_under_drift": 0.057,
+   "power_delta=0.1": 0.197,
+   "power_delta=0.15": 0.345,
+   "power_delta=0.25": 0.7055
+  },
+  "40": {
+   "type1_under_drift": 0.0555,
+   "power_delta=0.1": 0.285,
+   "power_delta=0.15": 0.534,
+   "power_delta=0.25": 0.904
+  },
+  "75": {
+   "type1_under_drift": 0.058,
+   "power_delta=0.1": 0.4005,
+   "power_delta=0.15": 0.703,
+   "power_delta=0.25": 0.9845
+  },
+  "150": {
+   "type1_under_drift": 0.057,
+   "power_delta=0.1": 0.5285,
+   "power_delta=0.15": 0.851,
+   "power_delta=0.25": 0.9975
+  },
+  "300": {
+   "type1_under_drift": 0.056,
+   "power_delta=0.1": 0.6485,
+   "power_delta=0.15": 0.917,
+   "power_delta=0.25": 0.9995
+  }
+ }
+}

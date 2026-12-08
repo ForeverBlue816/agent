@@ -1,0 +1,406 @@
+{
+ "n_per_type": 20,
+ "n_episodes": 100,
+ "results": {
+  "rule (keyword filter)": {
+   "external_shock": {
+    "n": 20,
+    "acc": 0.5
+   },
+   "ALL": {
+    "n": 100,
+    "acc": 0.51
+   },
+   "endogenous_viral": {
+    "n": 20,
+    "acc": 0.05
+   },
+   "cib_astroturf": {
+    "n": 20,
+    "acc": 0.85
+   },
+   "cib_astroturf:strong": {
+    "n": 10,
+    "acc": 0.9
+   },
+   "spurious:night_outliers": {
+    "n": 7,
+    "acc": 1.0
+   },
+   "spurious": {
+    "n": 20,
+    "acc": 1.0
+   },
+   "confounded": {
+    "n": 20,
+    "acc": 0.15
+   },
+   "cib_astroturf:weak": {
+    "n": 10,
+    "acc": 0.8
+   },
+   "spurious:clf_drift": {
+    "n": 7,
+    "acc": 1.0
+   },
+   "spurious:volume_burst": {
+    "n": 6,
+    "acc": 1.0
+   },
+   "spurious_false_attribution_rate": 0.0,
+   "confounded_abstain_rate": 0.15,
+   "identifiable_wrongly_abstained_rate": 0.0,
+   "mean_tool_calls": 4.08
+  },
+  "rule (no keyword filter)": {
+   "external_shock": {
+    "n": 20,
+    "acc": 0.7
+   },
+   "ALL": {
+    "n": 100,
+    "acc": 0.83
+   },
+   "endogenous_viral": {
+    "n": 20,
+    "acc": 0.7
+   },
+   "cib_astroturf": {
+    "n": 20,
+    "acc": 0.85
+   },
+   "cib_astroturf:strong": {
+    "n": 10,
+    "acc": 0.9
+   },
+   "spurious:night_outliers": {
+    "n": 7,
+    "acc": 1.0
+   },
+   "spurious": {
+    "n": 20,
+    "acc": 1.0
+   },
+   "confounded": {
+    "n": 20,
+    "acc": 0.9
+   },
+   "cib_astroturf:weak": {
+    "n": 10,
+    "acc": 0.8
+   },
+   "spurious:clf_drift": {
+    "n": 7,
+    "acc": 1.0
+   },
+   "spurious:volume_burst": {
+    "n": 6,
+    "acc": 1.0
+   },
+   "spurious_false_attribution_rate": 0.0,
+   "confounded_abstain_rate": 0.9,
+   "identifiable_wrongly_abstained_rate": 0.275,
+   "mean_tool_calls": 4.08
+  },
+  "rule (no keyword filter, strongest candidate first)": {
+   "external_shock": {
+    "n": 20,
+    "acc": 0.7
+   },
+   "ALL": {
+    "n": 100,
+    "acc": 0.74
+   },
+   "endogenous_viral": {
+    "n": 20,
+    "acc": 0.7
+   },
+   "cib_astroturf": {
+    "n": 20,
+    "acc": 0.4
+   },
+   "cib_astroturf:strong": {
+    "n": 10,
+    "acc": 0.4
+   },
+   "spurious:night_outliers": {
+    "n": 7,
+    "acc": 1.0
+   },
+   "spurious": {
+    "n": 20,
+    "acc": 1.0
+   },
+   "confounded": {
+    "n": 20,
+    "acc": 0.9
+   },
+   "cib_astroturf:weak": {
+    "n": 10,
+    "acc": 0.4
+   },
+   "spurious:clf_drift": {
+    "n": 7,
+    "acc": 1.0
+   },
+   "spurious:volume_burst": {
+    "n": 6,
+    "acc": 1.0
+   },
+   "spurious_false_attribution_rate": 0.0,
+   "confounded_abstain_rate": 0.9,
+   "identifiable_wrongly_abstained_rate": 0.275,
+   "mean_tool_calls": 4.12
+  },
+  "rule w/o PPI correction": {
+   "external_shock": {
+    "n": 20,
+    "acc": 0.75
+   },
+   "ALL": {
+    "n": 100,
+    "acc": 0.77
+   },
+   "endogenous_viral": {
+    "n": 20,
+    "acc": 0.7
+   },
+   "cib_astroturf": {
+    "n": 20,
+    "acc": 0.85
+   },
+   "cib_astroturf:strong": {
+    "n": 10,
+    "acc": 0.9
+   },
+   "spurious:night_outliers": {
+    "n": 7,
+    "acc": 1.0
+   },
+   "spurious": {
+    "n": 20,
+    "acc": 0.65
+   },
+   "confounded": {
+    "n": 20,
+    "acc": 0.9
+   },
+   "cib_astroturf:weak": {
+    "n": 10,
+    "acc": 0.8
+   },
+   "spurious:clf_drift": {
+    "n": 7,
+    "acc": 0.0
+   },
+   "spurious:volume_burst": {
+    "n": 6,
+    "acc": 1.0
+   },
+   "spurious_false_attribution_rate": 0.35,
+   "confounded_abstain_rate": 0.9,
+   "identifiable_wrongly_abstained_rate": 0.275,
+   "mean_tool_calls": 4.34
+  },
+  "rule w/o precision weighting": {
+   "external_shock": {
+    "n": 20,
+    "acc": 0.1
+   },
+   "ALL": {
+    "n": 100,
+    "acc": 0.53
+   },
+   "endogenous_viral": {
+    "n": 20,
+    "acc": 0.3
+   },
+   "cib_astroturf": {
+    "n": 20,
+    "acc": 0.8
+   },
+   "cib_astroturf:strong": {
+    "n": 10,
+    "acc": 0.8
+   },
+   "spurious:night_outliers": {
+    "n": 7,
+    "acc": 1.0
+   },
+   "spurious": {
+    "n": 20,
+    "acc": 1.0
+   },
+   "confounded": {
+    "n": 20,
+    "acc": 0.45
+   },
+   "cib_astroturf:weak": {
+    "n": 10,
+    "acc": 0.8
+   },
+   "spurious:clf_drift": {
+    "n": 7,
+    "acc": 1.0
+   },
+   "spurious:volume_burst": {
+    "n": 6,
+    "acc": 1.0
+   },
+   "spurious_false_attribution_rate": 0.0,
+   "confounded_abstain_rate": 0.45,
+   "identifiable_wrongly_abstained_rate": 0.1,
+   "mean_tool_calls": 2.44
+  },
+  "rule w/o mechanism audit (cohort+cib)": {
+   "external_shock": {
+    "n": 20,
+    "acc": 0.7
+   },
+   "ALL": {
+    "n": 100,
+    "acc": 0.66
+   },
+   "endogenous_viral": {
+    "n": 20,
+    "acc": 0.7
+   },
+   "cib_astroturf": {
+    "n": 20,
+    "acc": 0.0
+   },
+   "cib_astroturf:strong": {
+    "n": 10,
+    "acc": 0.0
+   },
+   "spurious:night_outliers": {
+    "n": 7,
+    "acc": 1.0
+   },
+   "spurious": {
+    "n": 20,
+    "acc": 1.0
+   },
+   "confounded": {
+    "n": 20,
+    "acc": 0.9
+   },
+   "cib_astroturf:weak": {
+    "n": 10,
+    "acc": 0.0
+   },
+   "spurious:clf_drift": {
+    "n": 7,
+    "acc": 1.0
+   },
+   "spurious:volume_burst": {
+    "n": 6,
+    "acc": 1.0
+   },
+   "spurious_false_attribution_rate": 0.0,
+   "confounded_abstain_rate": 0.9,
+   "identifiable_wrongly_abstained_rate": 0.275,
+   "mean_tool_calls": 2.71
+  },
+  "always No_Shift": {
+   "external_shock": {
+    "n": 20,
+    "acc": 0.0
+   },
+   "ALL": {
+    "n": 100,
+    "acc": 0.2
+   },
+   "endogenous_viral": {
+    "n": 20,
+    "acc": 0.0
+   },
+   "cib_astroturf": {
+    "n": 20,
+    "acc": 0.0
+   },
+   "cib_astroturf:strong": {
+    "n": 10,
+    "acc": 0.0
+   },
+   "spurious:night_outliers": {
+    "n": 7,
+    "acc": 1.0
+   },
+   "spurious": {
+    "n": 20,
+    "acc": 1.0
+   },
+   "confounded": {
+    "n": 20,
+    "acc": 0.0
+   },
+   "cib_astroturf:weak": {
+    "n": 10,
+    "acc": 0.0
+   },
+   "spurious:clf_drift": {
+    "n": 7,
+    "acc": 1.0
+   },
+   "spurious:volume_burst": {
+    "n": 6,
+    "acc": 1.0
+   },
+   "spurious_false_attribution_rate": 0.0,
+   "confounded_abstain_rate": 0.0,
+   "identifiable_wrongly_abstained_rate": 0.0,
+   "mean_tool_calls": 0.0
+  },
+  "always Abstain": {
+   "external_shock": {
+    "n": 20,
+    "acc": 0.0
+   },
+   "ALL": {
+    "n": 100,
+    "acc": 0.0
+   },
+   "endogenous_viral": {
+    "n": 20,
+    "acc": 0.0
+   },
+   "cib_astroturf": {
+    "n": 20,
+    "acc": 0.0
+   },
+   "cib_astroturf:strong": {
+    "n": 10,
+    "acc": 0.0
+   },
+   "spurious:night_outliers": {
+    "n": 7,
+    "acc": 0.0
+   },
+   "spurious": {
+    "n": 20,
+    "acc": 0.0
+   },
+   "confounded": {
+    "n": 20,
+    "acc": 0.0
+   },
+   "cib_astroturf:weak": {
+    "n": 10,
+    "acc": 0.0
+   },
+   "spurious:clf_drift": {
+    "n": 7,
+    "acc": 0.0
+   },
+   "spurious:volume_burst": {
+    "n": 6,
+    "acc": 0.0
+   },
+   "spurious_false_attribution_rate": 1.0,
+   "confounded_abstain_rate": 1.0,
+   "identifiable_wrongly_abstained_rate": 1.0,
+   "mean_tool_calls": 0.0
+  }
+ }
+}

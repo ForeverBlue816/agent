@@ -1,0 +1,31 @@
+{
+ "independent_tests": [
+  {
+   "m": 3,
+   "naive_FWER": 0.1409,
+   "holm_or_bonferroni_FWER": 0.0484
+  },
+  {
+   "m": 5,
+   "naive_FWER": 0.2257,
+   "holm_or_bonferroni_FWER": 0.0481
+  },
+  {
+   "m": 10,
+   "naive_FWER": 0.398,
+   "holm_or_bonferroni_FWER": 0.0503
+  }
+ ],
+ "optional_stopping_null": {
+  "mu": 0.0,
+  "looks": 20,
+  "naive_reject_any_look": 0.2452,
+  "e_process_reject_any_look": 0.0118
+ },
+ "optional_stopping_alt_mu0.25": {
+  "mu": 0.25,
+  "looks": 20,
+  "naive_reject_any_look": 0.9722,
+  "e_process_reject_any_look": 0.7589
+ }
+}

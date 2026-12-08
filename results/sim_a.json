@@ -1,0 +1,42 @@
+{
+ "reps": 4000,
+ "setup": "T=96h, true stance 0, post sd 0.6, day 180-300/h, night 3-15/h, 9 posts at +1 over 3 night hours (02-04h)",
+ "results": {
+  "inject=False,w=3h": {
+   "unweighted_P(|z|>3)": 0.0757,
+   "weighted_P(|z|>3)": 0.0035,
+   "unweighted_mean|z|": 1.36,
+   "weighted_mean|z|": 0.809
+  },
+  "inject=False,w=6h": {
+   "unweighted_P(|z|>3)": 0.025,
+   "weighted_P(|z|>3)": 0.0032,
+   "unweighted_mean|z|": 1.087,
+   "weighted_mean|z|": 0.815
+  },
+  "inject=False,w=12h": {
+   "unweighted_P(|z|>3)": 0.002,
+   "weighted_P(|z|>3)": 0.003,
+   "unweighted_mean|z|": 0.794,
+   "weighted_mean|z|": 0.792
+  },
+  "inject=True,w=3h": {
+   "unweighted_P(|z|>3)": 0.4665,
+   "weighted_P(|z|>3)": 0.191,
+   "unweighted_mean|z|": 2.871,
+   "weighted_mean|z|": 2.23
+  },
+  "inject=True,w=6h": {
+   "unweighted_P(|z|>3)": 0.192,
+   "weighted_P(|z|>3)": 0.0132,
+   "unweighted_mean|z|": 2.054,
+   "weighted_mean|z|": 1.082
+  },
+  "inject=True,w=12h": {
+   "unweighted_P(|z|>3)": 0.0225,
+   "weighted_P(|z|>3)": 0.002,
+   "unweighted_mean|z|": 1.464,
+   "weighted_mean|z|": 0.834
+  }
+ }
+}

@@ -1,0 +1,6 @@
+results/agent_scripted*
+results/agent_selftest*
+results/agent_smoke*
+__pycache__/
+*.pyc
+data/
