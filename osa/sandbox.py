@@ -13,6 +13,8 @@
 from dataclasses import dataclass, field
 import numpy as np
 
+SANDBOX_VERSION = "v0.1"   # v0.1：同一回合内所有切题标题互不相同（v0 里触发源标题可能重复）
+
 TYPES = ["external_shock", "endogenous_viral", "cib_astroturf", "spurious", "confounded"]
 SPURIOUS_SUBTYPES = ["night_outliers", "clf_drift", "volume_burst"]
 
@@ -86,7 +88,7 @@ def _rates(T, rng):
                     np.where((h >= 1) & (h <= 5), rng.uniform(3, 15, T), rng.uniform(50, 120, T)))
 
 
-def make_episode(seed, etype, subtype="", T=240):
+def make_episode(seed, etype, subtype="", T=240, version=SANDBOX_VERSION):
     rng = np.random.default_rng(seed)
     topic = TOPICS[rng.integers(len(TOPICS))]
     U = 4000
@@ -178,11 +180,20 @@ def make_episode(seed, etype, subtype="", T=240):
     def add(kind, when, text, on_topic):
         items.append(dict(kind=kind, t=round(float(when), 2), text=text, on_topic=on_topic))
         return items[-1]
+    used = set()
+    def fresh(draw):
+        """v0.1 起：切题标题在一个回合内不重复。只有撞上重复时才多消耗随机数，
+        所以没有重复的回合与 v0 完全相同。"""
+        x = draw()
+        while version != "v0" and x in used: x = draw()
+        used.add(x); return x
     def on_news():
-        pool = topic["news_alias"] if rng.random() < 0.4 else topic["news_mention"]
-        return pool[rng.integers(len(pool))]
+        def draw():
+            pool = topic["news_alias"] if rng.random() < 0.4 else topic["news_mention"]
+            return pool[rng.integers(len(pool))]
+        return fresh(draw)
     def on_post():
-        return topic["posts"][rng.integers(len(topic["posts"]))]
+        return fresh(lambda: topic["posts"][rng.integers(len(topic["posts"]))])
     def far_time():
         while True:
             x = rng.uniform(6, T - 6)
@@ -227,10 +238,11 @@ def make_episode(seed, etype, subtype="", T=240):
             "cib_astroturf": "CIB_Astroturfing"}.get(etype, "None")
     truth = dict(verdict=verdict, t0=t0, trigger_ids=trig_ids, mechanism=mech)
     posts = dict(t=t, user=user, true=true, clf=clf, cluster=cluster, age=age)
+    meta["sandbox_version"] = version
     return Episode(seed, etype, subtype, T, topic, posts, first_seen, items, truth, meta)
 
 
-def make_suite(n_per_type=20, seed0=1000):
+def make_suite(n_per_type=20, seed0=1000, version=SANDBOX_VERSION):
     """Balanced suite. Spurious cycles through its three subtypes; CIB alternates strong/weak."""
     eps, seed = [], seed0
     for i in range(n_per_type):
@@ -238,5 +250,5 @@ def make_suite(n_per_type=20, seed0=1000):
             sub = ""
             if et == "spurious": sub = SPURIOUS_SUBTYPES[i % 3]
             if et == "cib_astroturf": sub = "strong" if i % 2 == 0 else "weak"
-            eps.append(make_episode(seed, et, sub)); seed += 1
+            eps.append(make_episode(seed, et, sub, version=version)); seed += 1
     return eps

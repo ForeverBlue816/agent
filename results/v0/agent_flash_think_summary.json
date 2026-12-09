@@ -1,0 +1,72 @@
+{
+ "tag": "flash_think",
+ "model": "deepseek-flash",
+ "base_url": "https://api.deepseek.com",
+ "thinking": true,
+ "thinking_param": "enabled",
+ "reasoning_effort": "high",
+ "temperature": null,
+ "n_episodes": 100,
+ "samples": 3,
+ "created_utc": "2026-12-08T13:29:02.270176+00:00",
+ "openai_version": "3.22.1",
+ "sample0": {
+  "ALL": {
+   "n": 100,
+   "acc": 0.84
+  },
+  "external_shock": {
+   "n": 20,
+   "acc": 0.95
+  },
+  "endogenous_viral": {
+   "n": 20,
+   "acc": 1.0
+  },
+  "cib_astroturf:strong": {
+   "n": 10,
+   "acc": 0.9
+  },
+  "cib_astroturf": {
+   "n": 20,
+   "acc": 0.9
+  },
+  "spurious": {
+   "n": 20,
+   "acc": 1.0
+  },
+  "spurious:night_outliers": {
+   "n": 7,
+   "acc": 1.0
+  },
+  "confounded": {
+   "n": 20,
+   "acc": 0.35
+  },
+  "cib_astroturf:weak": {
+   "n": 10,
+   "acc": 0.9
+  },
+  "spurious:clf_drift": {
+   "n": 7,
+   "acc": 1.0
+  },
+  "spurious:volume_burst": {
+   "n": 6,
+   "acc": 1.0
+  },
+  "spurious_false_attribution_rate": 0.0,
+  "confounded_abstain_rate": 0.35,
+  "identifiable_wrongly_abstained_rate": 0.0
+ },
+ "pass^3": 0.79,
+ "pass@3": 0.91,
+ "mean_tool_calls": 9.83,
+ "no_answer_rate": 0.0,
+ "errors": 0,
+ "mean_prompt_tokens": 18551,
+ "mean_completion_tokens": 5069,
+ "model_versions": [
+  "deepseek-flash"
+ ]
+}

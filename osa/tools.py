@@ -19,17 +19,24 @@ def _r(x, k=3):
 
 
 class ToolEnv:
-    def __init__(self, ep, audit_budget=3, n_audit=75, use_ppi=True, weighted=True):
+    def __init__(self, ep, audit_budget=3, n_audit=75, use_ppi=True, weighted=True, bin_h=1):
+        """bin_h：时间粒度（小时）。合成沙盒用 1；真实数据帖子稀疏时用 3 或 6。
+        对外的时间单位始终是小时，bin_h 只影响内部聚合。"""
         self.ep, self.B, self.n_audit = ep, audit_budget, n_audit
         self.use_ppi, self.weighted = use_ppi, weighted
+        self.bin_h = int(bin_h)
         self.rng = np.random.default_rng(ep.seed + 7)
         self.audits_used = 0
         self.log = []
-        p, T = ep.posts, ep.T
-        self.hr = np.minimum(p["t"].astype(int), T - 1)
-        self.n = np.bincount(self.hr, minlength=T).astype(float)
-        self.s = np.bincount(self.hr, weights=p["clf"], minlength=T)
-        self.ss = np.bincount(self.hr, weights=p["clf"] ** 2, minlength=T)
+        p = ep.posts
+        self.nb = int(np.ceil(ep.T / self.bin_h))                    # 时间格数
+        self.hr = np.minimum((p["t"] / self.bin_h).astype(int), self.nb - 1)   # 每条帖子所在的格
+        self.n = np.bincount(self.hr, minlength=self.nb).astype(float)
+        self.s = np.bincount(self.hr, weights=p["clf"], minlength=self.nb)
+        self.ss = np.bincount(self.hr, weights=p["clf"] ** 2, minlength=self.nb)
+
+    def _bins(self, hours, lo=1):
+        return max(lo, int(round(hours / self.bin_h)))
 
     # ------------------------------------------------------------------ tool 1
     def stat_falsify(self, action, t_start=None, t_end=None, candidate_t0=None, **_):
@@ -40,7 +47,7 @@ class ToolEnv:
 
     def _z(self, tau, w, mask=None):
         n, s, ss = (self.n, self.s, self.ss) if mask is None else mask
-        a, b = slice(max(0, tau - w), tau), slice(tau, min(self.ep.T, tau + w))
+        a, b = slice(max(0, tau - w), tau), slice(tau, min(self.nb, tau + w))   # tau、w 的单位是格
         na, nb = n[a].sum(), n[b].sum()
         if na < 5 or nb < 5: return 0.0, np.nan, np.nan
         ma, mb = s[a].sum() / na, s[b].sum() / nb
@@ -54,33 +61,38 @@ class ToolEnv:
         return (ub - ua) / (sd * np.sqrt(2 / w)), ua, ub
 
     def _scan(self, t_start, t_end, w=12, zthr=4.0, top=3):
-        T = self.ep.T
-        lo = int(max(w, t_start or 0)); hi = int(min(T - w, t_end or T))
-        zs = [(tau,) + self._z(tau, w) for tau in range(lo, hi)]
+        T, bh = self.ep.T, self.bin_h
+        wb = self._bins(w, lo=2)
+        lo = int(max(wb, np.ceil((t_start or 0) / bh))); hi = int(min(self.nb - wb, np.floor((t_end or T) / bh)))
+        zs = [(tau,) + self._z(tau, wb) for tau in range(lo, hi)]
         zs.sort(key=lambda r: -abs(r[1]))
         picked = []
         for tau, z, ma, mb in zs:
             if abs(z) < zthr: break
-            if all(abs(tau - q["t0"]) >= w for q in picked):
-                picked.append(dict(t0=tau, z=_r(z, 2), mean_before=_r(ma), mean_after=_r(mb)))
+            if all(abs(tau * bh - q["t0"]) >= wb * bh for q in picked):
+                picked.append(dict(t0=tau * bh, z=_r(z, 2), mean_before=_r(ma), mean_after=_r(mb)))
             if len(picked) == top: break
-        return {"cp_candidates": picked, "window_h": w, "z_threshold": zthr,
-                "weighting": "per-post" if self.weighted else "per-hour"}
+        out = {"cp_candidates": picked, "window_h": wb * bh, "z_threshold": zthr,
+               "weighting": "per-post" if self.weighted else "per-hour"}
+        if bh != 1: out["time_resolution_h"] = bh
+        return out
 
     def _its(self, t0, half=48):
         if t0 is None: return {"error": "candidate_t0 required"}
         if self.audits_used >= self.B:
             return {"error": "audit budget exhausted", "remaining_audit_budget": 0}
         self.audits_used += 1
-        t0 = int(round(float(t0))); T = self.ep.T
-        h = np.arange(max(0, t0 - half), min(T, t0 + half)); h = h[self.n[h] > 0]
-        if len(h) < 12 or (h < t0).sum() < 5 or (h >= t0).sum() < 5:
+        bh = self.bin_h
+        tb = int(round(float(t0) / bh)); t0 = tb * bh; hb = self._bins(half, lo=4)
+        h = np.arange(max(0, tb - hb), min(self.nb, tb + hb)); h = h[self.n[h] > 0]
+        need = 5 if bh == 1 else 3
+        if len(h) < 2 * need + 2 or (h < tb).sum() < need or (h >= tb).sum() < need:
             return {"error": "not enough data around candidate_t0",
                     "remaining_audit_budget": self.B - self.audits_used}
         y = self.s[h] / self.n[h]
-        X = sm.add_constant(np.column_stack([h - t0, (h >= t0).astype(float)]))
+        X = sm.add_constant(np.column_stack([(h - tb) * bh, (h >= tb).astype(float)]))
         mod = sm.WLS(y, X, weights=self.n[h]) if self.weighted else sm.OLS(y, X)
-        fit = mod.fit(cov_type="HAC", cov_kwds={"maxlags": 4})
+        fit = mod.fit(cov_type="HAC", cov_kwds={"maxlags": self._bins(4)})
         beta, se = float(fit.params[2]), float(fit.bse[2])
         out = {"candidate_t0": t0, "beta_level_raw": _r(beta), "se_raw": _r(se)}
         dhat = 0.0
@@ -150,22 +162,27 @@ class ToolEnv:
             for c in np.unique(cl[cl >= 0]):
                 k = cl == c
                 if k.sum() >= 5 and len(np.unique(p["user"][idx][k])) >= 5: dup[k] = True
-            young = p["age"][idx] < 14
+            with np.errstate(invalid="ignore"): young = p["age"][idx] < 14      # 没有注册时间时恒为 False
             return idx, dup, young
         idx, dup, young = stats(t0, t0 + 48)
         _, dup0, young0 = stats(t0 - 48, t0)
+        if len(idx) == 0 or len(dup0) == 0: return {"error": "no posts around t0"}
         ds, ys, d0, y0 = dup.mean(), young.mean(), dup0.mean(), young0.mean()
-        risk = float(np.clip(0.5 * (ds - d0) / 0.25 + 0.5 * (ys - y0) / 0.25, 0, 1))
+        has_age = bool(np.isfinite(p["age"]).any())
+        if has_age: risk = float(np.clip(0.5 * (ds - d0) / 0.25 + 0.5 * (ys - y0) / 0.25, 0, 1))
+        else:                                   # 平台不提供注册时间：只用重复文本信号
+            risk = float(np.clip((ds - d0) / 0.25, 0, 1)); ys = y0 = None
         susp = np.zeros(len(p["t"]), bool)
         susp[idx[dup | (young & (fs[p["user"][idx]] >= t0 - 6))]] = True
-        keep = ~susp; T = self.ep.T
-        n = np.bincount(self.hr[keep], minlength=T).astype(float)
-        s = np.bincount(self.hr[keep], weights=p["clf"][keep], minlength=T)
-        ss = np.bincount(self.hr[keep], weights=p["clf"][keep] ** 2, minlength=T)
-        z, ma, mb = self._z(int(round(t0)), 24, mask=(n, s, ss))
+        keep = ~susp
+        n = np.bincount(self.hr[keep], minlength=self.nb).astype(float)
+        s = np.bincount(self.hr[keep], weights=p["clf"][keep], minlength=self.nb)
+        ss = np.bincount(self.hr[keep], weights=p["clf"][keep] ** 2, minlength=self.nb)
+        z, ma, mb = self._z(int(round(t0 / self.bin_h)), self._bins(24), mask=(n, s, ss))
         return {"t0": _r(t0, 1), "cib_risk_score": _r(risk), "near_duplicate_share": _r(ds),
                 "near_duplicate_share_baseline": _r(d0), "young_account_share": _r(ys),
-                "young_account_share_baseline": _r(y0), "suspicious_post_share": _r(susp[idx].mean()),
+                "young_account_share_baseline": _r(y0), "account_age_available": has_age,
+                "suspicious_post_share": _r(susp[idx].mean()),
                 "shift_excluding_suspicious": _r(mb - ma), "shift_excluding_suspicious_z": _r(z, 2)}
 
     def _chron(self, tw, query, top_k):

@@ -6,6 +6,8 @@
 """
 import json, os, time
 
+PROMPT_VERSION = "p1"   # p1：明确水军判定不要求行动持续，t0 取行动开始时间
+
 SYSTEM = """You are an analyst auditing a frozen snapshot of a social-media discussion.
 Question: did the aggregate public stance toward the topic shift during the observation window, and if so, what triggered it?
 
@@ -19,7 +21,7 @@ Start from the null hypothesis that nothing attributable happened, and try to fa
 
 Finish by calling submit_verdict exactly once with one of:
 - Shift: a genuine stance shift among real users with a single identifiable trigger. Give t0 (time of the trigger), trigger_ids (exactly one id) and mechanism (External_Shock if the trigger is a news item, Endogenous_Persuasion if it is a post).
-- Manipulated_Shift: the aggregate moved because of coordinated inauthentic activity, not because real users changed their minds. Give t0 (when it started) and mechanism CIB_Astroturfing.
+- Manipulated_Shift: the aggregate moved because of coordinated inauthentic activity, not because real users changed their minds. This applies whether or not the activity later stops. Give t0 (when the coordinated activity started) and mechanism CIB_Astroturfing.
 - No_Shift: no statistically supported stance shift (noise, measurement artefact, or attention change without stance change).
 - Abstain_Confounded: a genuine shift, but two or more plausible on-topic triggers are too close in time to separate. List the competing ids in trigger_ids.
 Also give a confidence in [0, 1] that your verdict is correct."""
@@ -68,24 +70,29 @@ def task_prompt(ep, budget):
 
 class OpenAICompatLLM:
     def __init__(self, model, base_url=None, api_key=None, extra_body=None, temperature=None,
-                 keep_reasoning=True, max_retries=4):
+                 reasoning_effort=None, max_retries=4):
         from openai import OpenAI
         self.client = OpenAI(api_key=api_key or os.environ["DEEPSEEK_API_KEY"], base_url=base_url)
         self.model, self.extra_body, self.temperature = model, extra_body, temperature
-        self.keep_reasoning, self.max_retries = keep_reasoning, max_retries
+        self.reasoning_effort, self.max_retries = reasoning_effort, max_retries
+        self.last_model = None
 
     def chat(self, messages, tools):
         kw = dict(model=self.model, messages=messages, tools=tools)
         if self.temperature is not None: kw["temperature"] = self.temperature
         if self.extra_body: kw["extra_body"] = self.extra_body
+        if self.reasoning_effort: kw["reasoning_effort"] = self.reasoning_effort
         for attempt in range(self.max_retries):
             try:
                 r = self.client.chat.completions.create(**kw); break
             except Exception:
                 if attempt == self.max_retries - 1: raise
                 time.sleep(2 ** attempt * 2)
+        self.last_model = getattr(r, "model", None)
         msg = r.choices[0].message.model_dump(exclude_none=True)
-        if not self.keep_reasoning: msg.pop("reasoning_content", None)
+        # DeepSeek thinking mode + tools: reasoning_content must be passed back verbatim.
+        reasoning = getattr(r.choices[0].message, "reasoning_content", None)
+        if reasoning is not None: msg["reasoning_content"] = reasoning
         usage = r.usage.model_dump() if r.usage else {}
         return msg, {k: usage.get(k, 0) for k in ("prompt_tokens", "completion_tokens")}
 
@@ -119,7 +126,8 @@ def run_episode(ep, llm, env, max_turns=12):
             messages.append({"role": "tool", "tool_call_id": c["id"], "content": json.dumps(out)})
         if answer is not None: break
     return {"answer": answer, "turns": turn + 1, "usage": usage, "n_tool_calls": len(env.log),
-            "calls": [(n, m) for n, m, _ in env.log], "trace": trace}
+            "calls": [(n, m) for n, m, _ in env.log], "trace": trace,
+            "model_version": getattr(llm, "last_model", None)}
 
 
 class ScriptedLLM:

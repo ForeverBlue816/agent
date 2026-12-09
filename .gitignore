@@ -3,4 +3,9 @@ results/agent_selftest*
 results/agent_smoke*
 __pycache__/
 *.pyc
+.env
+# 任何带原文、作者哈希或 id 对照表的数据都不进仓库
 data/
+*.parquet
+stance_llm.jsonl
+id_map.*

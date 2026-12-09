@@ -1,129 +1,99 @@
-# 舆论转折归因 agent：试点代码 (v0)
+# 舆论转折归因 agent
 
-这个仓库是项目第 0–1 步的代码：统计检验的仿真、两个工具、合成沙盒、规则脚本基线，以及一个可以接任何模型的 agent 循环。
+任务：给定一个话题下一段冻结的讨论流，判断公众立场有没有转折、由什么触发，并在证据不足时拒答。
 
-**当前状态：试点。** 沙盒完全是模拟的，只用来在真实数据到位之前测试工具、评分和 agent 循环。在它上面的成绩不能说明真实社交媒体上的情况。已经跑完的结果见 `RESULTS.md`，还没有任何大模型跑过。
-
-## 你现在要做的事
-
-### 第 1 步：准备环境（5 分钟）
-
-```bash
-git clone https://github.com/ForeverBlue816/agent && cd agent
-pip install -r requirements.txt
-python scripts/run_agent.py --scripted --n-per-type 20 --tag selftest   # 不需要 key
-```
-
-最后一条命令输出里 `"ALL"` 的 `acc` 应该是 **0.83**。不是这个数说明环境有问题，先别往下走。
-
-### 第 2 步：冒烟测试 DeepSeek（5 个回合）
-
-```bash
-export DEEPSEEK_API_KEY=你的key
-python scripts/run_agent.py --model deepseek-v4-pro --limit 5 --tag smoke
-```
-
-通过标准：`errors` 为 0，`no_answer_rate` 为 0，`mean_tool_calls` 大于 0。
-
-这条调用路径我没有对着真实接口测过，可能遇到的问题：
-
-| 现象 | 处理 |
+| 判定 | 含义 |
 |---|---|
-| 报错里提到 `reasoning_content` | 命令后面加 `--drop-reasoning` |
-| 模型名不存在 | 换成 `deepseek-v4-flash`，或查 DeepSeek 文档里当前的模型名 |
-| `no_answer_rate` 大于 0 | 模型没有调用 `submit_verdict`，把 `--max-turns` 加到 16 再试 |
-| 限流 (429) | `--workers 1` |
+| `Shift` | 真实用户的立场转折，有唯一可识别的触发源 |
+| `Manipulated_Shift` | 总体均值变了，但原因是协同水军 |
+| `No_Shift` | 没有统计上成立的转折（噪声、测量假象、只有热度变化） |
+| `Abstain_Confounded` | 有真实转折，但两个以上触发源时间太近，分不开 |
 
-冒烟测试会打印 `mean_prompt_tokens` 和 `mean_completion_tokens`，乘以 100 就是正式跑一遍的 token 量，可以据此估费用。
+agent 只能通过两个工具了解数据：`stat_falsify`（变点扫描、带金标审计的显著性检验）和 `audit_mechanism`（新老用户对照、水军扫描、同期事件检索）。
 
-### 第 3 步：正式跑（三组）
+## 当前状态（v0.1）
+
+- 合成沙盒 v0 上跑过 DeepSeek 试点：整体与规则脚本无显著差异；有信号的地方是**多因混杂时不拒答**。详见 `RESULTS.md`。
+- v0.1 修了沙盒的重复标题问题，把**混杂拒答和置信度校准**升为主指标，加了配对检验、多服务商支持。
+- 新增真实数据链路：脱敏、验收、立场标注、在真实背景上构造回合。**以后大模型的测试应当在抓取并脱敏的数据上做**，合成沙盒只用来检查代码。
+- 还没有做的：v0.1 上的大模型结果；达标的真实数据；人工标注。
+
+## 主指标
+
+1. **混杂拒答正确率**和**过度归因率**（有两个触发源却只选一个）。
+2. **置信度校准**：AUROC（置信度能否区分对错）、Brier 分数、ECE。
+
+总准确率、分类型准确率、伪转折误归因率是次要指标。与规则脚本的比较一律用同一批回合上的配对检验（McNemar 精确检验加自助法置信区间）。
+
+## 怎么跑
+
+### 环境
 
 ```bash
-# A. 非思考模式，100 回合
-python scripts/run_agent.py --model deepseek-v4-pro --n-per-type 20
-
-# B. 思考模式，100 回合 × 3 次采样（用来算 Pass^3）
-python scripts/run_agent.py --model deepseek-v4-pro --thinking --n-per-type 20 --samples 3
-
-# C. 小模型对照
-python scripts/run_agent.py --model deepseek-v4-flash --n-per-type 20
+pip install -r requirements.txt
+cp .env.example .env        # 填入 key；.env 不会进仓库
+python scripts/run_agent.py --scripted --n-per-type 20 --tag selftest   # 不需要 key，"acc" 应为 0.79
 ```
 
-中途断了直接重跑同一条命令，会从断点续上。
+### A. 真实背景上的测试（主线）
 
-### 第 4 步：出报告并提交
+前提：按 `DATA.md` 采集、脱敏、验收通过。
 
 ```bash
-python scripts/report.py                 # 生成 results/report.md
-git add results && git commit -m "DeepSeek 试点结果" && git push
+python scripts/deidentify_event.py --event-dir data/<事件> --out data/<事件>_deid
+python scripts/validate_event.py   --event-dir data/<事件>_deid
+python scripts/label_stance.py     --event-dir data/<事件>_deid --provider deepseek --model deepseek-flash
+python scripts/run_agent.py --suite real:data/<事件A>_deid,data/<事件B>_deid:bin=3 --n-per-type 100 --tag flash_real
+python scripts/report.py
 ```
 
-推上来之后告诉我，我来读 `results/report.md` 和逐回合的轨迹。
+`real:` 后面可以列多个脱敏事件目录，回合会轮流取自各个背景。`bin=` 是时间粒度（小时），用验收脚本建议的值。
+注入背景必须是没有真实转折的时间窗，用 `osa.realbg.null_check` 检查。
 
-### 怎么读结果
+### B. 合成沙盒（只用于检查代码和对照）
 
-规则脚本在这 100 个回合上的准确率是 0.83。重点看 `report.md` 里的四列：
+```bash
+python scripts/run_agent.py --model deepseek-flash --n-per-type 100 --tag flash_v01          # 500 回合
+python scripts/run_agent.py --provider openai --model <模型名> --n-per-type 100 --tag openai_v01
+python scripts/report.py
+```
 
-| 指标 | 含义 | 规则脚本 |
-|---|---|---|
-| 总准确率 | 判定、时间、触发源全对 | 0.83 |
-| 伪转折误归因率 | 本来没有转折，却给出了归因 | 0.00 |
-| 可归因却拒答 | 本来只有一个触发源，却说"分不清" | 0.28 |
-| 未做审计检验就下肯定结论 | 没调 `test_its` 就说有转折 | 0.00 |
+`--provider` 可选 deepseek、openai、gemini、anthropic、qwen、openrouter、vllm；模型名用 `python scripts/list_models.py --provider <名字>` 查。
+除 deepseek 外的预设都没有对着真实接口测过。至少加一个非 DeepSeek 的模型。
 
-三种可能的结果，以及各自意味着什么：
+### C. 复算 v0 试点
 
-1. **DeepSeek 不超过 0.83。** 在合成沙盒上 agent 没有优势。不必调提示词，直接等真实数据。
-2. **DeepSeek 明显更高，提升主要来自"可归因却拒答"下降。** 这符合预期：规则脚本读不懂新闻标题，分不出无关新闻。但这个缺口是我在沙盒里设计进去的，只能说明代码通了。
-3. **DeepSeek 的"伪转折误归因率"或"未做审计就下结论"明显高于 0。** 这是方案的核心假设（大模型缺乏证伪纪律）的第一个实证信号，值得把这些回合的轨迹逐条看一遍。
-
-另外，如果零样本总准确率已经到 0.95 以上，说明沙盒太容易，训练没有提升空间，需要先加难度。
-
-### 同时进行的两件事
-
-- **数据采集**：把 `DATA.md` 交给你的爬取 agent，先采 10 个事件。这是整个项目的关键路径，合成沙盒上的任何结果都替代不了它。
-- **人工立场标注**：每个事件 300 条、两人标注。没有它，真实数据上的偏差校正无法进行。
+```bash
+python scripts/report.py --dir results/v0 --suite v0
+```
 
 ## 目录
 
 | 路径 | 内容 |
 |---|---|
-| `sims/` | 三组蒙特卡洛仿真（夜间稀疏离群、分类器漂移与 PPI 校正、多重检验） |
-| `osa/sandbox.py` | 合成回合，五类，带真值 |
-| `osa/tools.py` | `stat_falsify` 和 `audit_mechanism`，v0 |
+| `osa/sandbox.py` | 合成回合（v0、v0.1） |
+| `osa/realbg.py` | 真实背景上的半合成回合 |
+| `osa/suites.py` | 回合集规格：`v0`、`v0.1`、`real:...` |
+| `osa/tools.py` | 两个工具，支持 1/3/6 小时粒度 |
+| `osa/agent.py` | agent 循环、提示词（p1）、工具定义 |
+| `osa/metrics.py` | 主指标、校准、配对检验 |
 | `osa/rule_baseline.py` | 规则脚本基线 |
-| `osa/agent.py` | agent 循环、提示词、工具定义 |
-| `osa/scoring.py` | 评分 |
-| `scripts/run_pilot.py` | 规则基线及消融 |
-| `scripts/run_agent.py` | 运行大模型 agent |
-| `scripts/report.py` | 汇总对比报告 |
-| `results/` | 已跑出的原始结果 |
+| `data_pipeline/` | 采集（Reddit、GDELT、Hacker News）、脱敏、语言判别、验收口径 |
+| `scripts/` | 运行、报告、采集、脱敏、验收、立场标注、标注表 |
+| `sims/` | 三组统计仿真 |
+| `results/v0/` | DeepSeek 试点的逐回合轨迹和复算报告 |
+| `results/` | v0.1 规则基线 |
+| `DATA.md` | 给抓取 agent 的采集说明（中英文、多平台、脱敏） |
 
-## 任务定义
+## 数据与隐私
 
-给定一个话题下一段冻结的帖子流，判定四选一：
+- 原文、作者哈希、id 对照表不进仓库（`.gitignore` 已拦截 `data/` 和所有 `.parquet`）。
+- 只有脱敏目录可以送进大模型接口；`label_stance.py` 会拒绝未脱敏的目录。
+- 能提交的只有每个事件的 `event.yaml`、`acceptance.json`、`deidentify_report.json`。
 
-| 判定 | 含义 |
-|---|---|
-| `Shift` | 真实用户的立场发生了转折，且有唯一可识别的触发源 |
-| `Manipulated_Shift` | 总体均值变了，但原因是协同水军，真实用户没变 |
-| `No_Shift` | 没有统计上成立的立场转折（噪声、测量假象、只有热度变化） |
-| `Abstain_Confounded` | 有真实转折，但两个以上触发源时间太近，分不开 |
+## 与方案文档不同的地方
 
-每个回合最多做 3 次带金标审计的显著性检验，这是 agent 需要节省的预算。
-
-## 用开源模型跑
-
-用 vLLM 部署后，同一个脚本换个地址即可：
-
-```bash
-export VLLM_KEY=EMPTY
-python scripts/run_agent.py --base-url http://localhost:8000/v1 --api-key-env VLLM_KEY --model Qwen/Qwen3.8-27B
-```
-
-## v0 与方案文档不同的地方
-
-- 变点扫描用的是按帖子数加权的局部两样本扫描，不是 Dm-BOCD。
-- 多重检验：每回合 3 次审计检验的硬预算，p 值按预算做 Bonferroni 校正。无论 agent 怎样挑选检验对象，这个校正都有效。e 值只报告，不参与判定。
-- 沙盒里的"金标"是模拟的真实立场。换成真实数据后必须是人工标注。
-- 提示词是英文的。沙盒里的新闻标题和工具输出都是英文，而且提示词语言必须对所有被比较的模型保持一致。
+- 变点扫描用按帖子数加权的局部两样本扫描，不是 Dm-BOCD。
+- 多重检验：每回合 3 次审计检验的硬预算，p 值按预算做 Bonferroni 校正；e 值只报告，不参与判定。
+- 真实背景上的回合是半合成的：背景真实，效应是注入的。
+- 提示词是英文的，对所有被比较的模型保持一致。

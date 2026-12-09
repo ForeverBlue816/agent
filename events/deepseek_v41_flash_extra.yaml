@@ -1,0 +1,22 @@
+topic_entity: DeepSeek
+aliases:
+  - DeepSeek
+  - DeepSeek V4
+  - V4.1 Flash
+  - deepseek-flash
+  - DeepSeek-V4.1-Flash-1017
+communities:
+  - LocalLLaMA
+  - singularity
+window_start_utc: "2026-10-10T00:00:00Z"
+window_end_utc: "2026-10-24T00:00:00Z"
+pre_window_days: 14
+candidate_triggers:
+  - time_utc: "2026-10-17T21:00:00Z"
+    description: "DeepSeek launches V4.1 Flash"
+    source_url: "https://econotimes.com/DeepSeek-Launches-V4-1-Flash-AI-Model-With-Faster-Performance-and-Improved-Efficiency-1756045"
+  - time_utc: "2026-10-20T07:15:00Z"
+    description: "US bans DeepSeek from federal agency systems"
+    source_url: "https://www.cnbc.com/2026/10/20/us-deepseek-federal-agency-ban.html"
+expected_type: multi-trigger
+notes: "Extra communities for event 1 scale; merge raw/ into data/deepseek_v41_flash_full after collection."
