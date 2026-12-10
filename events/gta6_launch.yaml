@@ -1,0 +1,33 @@
+topic_entity: Grand Theft Auto VI
+aliases:
+  - GTA 6
+  - GTA6
+  - GTA VI
+  - GTAVI
+  - Grand Theft Auto VI
+  - Grand Theft Auto 6
+  - 侠盗猎车手6
+  - 侠盗猎车手VI
+  - 侠盗猎车手 6
+  - 俠盜獵車手6
+  - GTA六
+communities:
+  - Games
+  - PS5
+  - xbox
+  - GamingLeaksAndRumours
+  - GTA
+  - GTA6
+languages: [en, zh]
+window_start_utc: "2026-11-12T00:00:00Z"
+window_end_utc: "2026-11-26T00:00:00Z"
+pre_window_days: 14
+candidate_triggers:
+  - time_utc: "2026-11-18T11:00:00Z"
+    description: "GTA 6 review embargo lifts; Metacritic 99 (time reported as 6-7 AM ET, not officially confirmed)"
+    source_url: "https://dotesports.com/gta/news/gta-6-review-roundup"
+  - time_utc: "2026-11-19T05:00:00Z"
+    description: "GTA 6 launches on PS5 and Xbox Series X|S (midnight ET; unlock is staggered by local midnight)"
+    source_url: "https://www.techpowerup.com/354998/gta-6-review-roundup-99-on-metacritic-and-118-perfect-scores"
+expected_type: multi-trigger
+notes: "Reddit-only pilot for DATA.md v2 pipeline. Non-AI event. r/XboxSeriesX has no Arctic Shift data after 2024-06, replaced by r/xbox. 'GTA VI' also matches 'GTA Vice City' (substring match), so expect a few false positives."

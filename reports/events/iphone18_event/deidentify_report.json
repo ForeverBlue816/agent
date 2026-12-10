@@ -1,0 +1,19 @@
+{
+ "rows": 24985,
+ "replacements": {
+  "url": 1782,
+  "long_number": 23,
+  "email": 3,
+  "user": 159,
+  "phone": 3,
+  "removed_placeholder": 984,
+  "ip": 4
+ },
+ "rows_with_residual_pii": 0,
+ "lang": {
+  "en": 23886,
+  "unknown": 1086,
+  "zh": 10,
+  "other": 3
+ }
+}

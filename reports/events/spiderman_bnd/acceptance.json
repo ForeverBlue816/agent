@@ -1,0 +1,114 @@
+{
+ "event": "data/spiderman_bnd_deid",
+ "window_hours": 336.0,
+ "rows_total": 69587,
+ "rows_in_window": 58120,
+ "on_topic_in_window": 48581,
+ "by_platform": {
+  "reddit": 48581
+ },
+ "by_lang": {
+  "en": 47356,
+  "unknown": 1223,
+  "zh": 2
+ },
+ "by_community_top": {
+  "Spiderman": 16207,
+  "marvelstudios": 13169,
+  "boxoffice": 12179,
+  "movies": 4340,
+  "MarvelStudiosSpoilers": 2686
+ },
+ "median_on_topic_per_hour": 116.0,
+ "recommended_bin_h": 1,
+ "heavy_accounts": {
+  "n": 1,
+  "share_of_on_topic_rows": 0.04
+ },
+ "authors_both_sides_tool_window": {
+  "Social media embargo lifts (10 p.m. PT Jul 27)": 629,
+  "Full review embargo lifts (6 a.m. PT per reports); RT 90% Certified Fresh": 715,
+  "US theatrical release Jul 31 (time = midnight ET, approximate; China opened Jul 29)": 1255
+ },
+ "account_age_available": 0.0,
+ "null_author_share": 0.024,
+ "empty_text_share": 0.021,
+ "residual_pii_rows": 0,
+ "raw_dir_present": false,
+ "news": {
+  "n": 0,
+  "on_topic": 0
+ },
+ "labels": {
+  "sheets": 0,
+  "filled": []
+ },
+ "verdicts": [
+  {
+   "item": "时间窗内切题帖数",
+   "value": "48581",
+   "requirement": "目标 20000，最低 8000",
+   "result": "达标"
+  },
+  {
+   "item": "切题帖不少于 1500 条的平台数",
+   "value": "1",
+   "requirement": "目标 3，最低 2",
+   "result": "不达标"
+  },
+  {
+   "item": "语言构成（中文 / 英文）",
+   "value": "2 / 47356",
+   "requirement": "双语事件要求两种语言各不少于 3000",
+   "result": "提示"
+  },
+  {
+   "item": "建议时间粒度（小时）",
+   "value": "1",
+   "requirement": "每格切题帖中位数不少于 30",
+   "result": "达标"
+  },
+  {
+   "item": "两侧活跃作者：Social media embargo lifts (10 p.m. PT J",
+   "value": "629",
+   "requirement": "目标 300，最低 150",
+   "result": "达标"
+  },
+  {
+   "item": "两侧活跃作者：Full review embargo lifts (6 a.m. PT per",
+   "value": "715",
+   "requirement": "目标 300，最低 150",
+   "result": "达标"
+  },
+  {
+   "item": "两侧活跃作者：US theatrical release Jul 31 (time = mid",
+   "value": "1255",
+   "requirement": "目标 300，最低 150",
+   "result": "达标"
+  },
+  {
+   "item": "账号注册时间可用比例",
+   "value": "0.0",
+   "requirement": "为 0 时水军扫描只能用重复文本信号",
+   "result": "提示"
+  },
+  {
+   "item": "脱敏后残留个人信息的行数",
+   "value": "0",
+   "requirement": "必须为 0",
+   "result": "达标"
+  },
+  {
+   "item": "目录里是否还有 raw/ 原始文件",
+   "value": "False",
+   "requirement": "脱敏目录里不应有",
+   "result": "达标"
+  },
+  {
+   "item": "双人标注完成条数",
+   "value": "0",
+   "requirement": "目标 300",
+   "result": "不达标"
+  }
+ ]
+}
