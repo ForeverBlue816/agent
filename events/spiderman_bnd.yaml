@@ -1,0 +1,19 @@
+topic_entity: "Spider-Man: Brand New Day"
+aliases: [Brand New Day, Spider-Man, Spiderman, Spider Man, 蜘蛛侠, 蜘蛛俠, 全新之日]
+communities: [marvelstudios, Spiderman, movies, boxoffice, MarvelStudiosSpoilers]
+languages: [en, zh]
+window_start_utc: "2026-07-22T00:00:00Z"
+window_end_utc: "2026-08-05T00:00:00Z"
+pre_window_days: 14
+candidate_triggers:
+  - time_utc: "2026-07-28T05:00:00Z"
+    description: "Social media embargo lifts (10 p.m. PT Jul 27)"
+    source_url: "https://comicbookmovie.com/spider_man/spider_man-brand-new-day/spider-man-brand-new-day-post-credits-scene-spoilers-revealed-along-with-when-the-review-embargo-lifts-a228874"
+  - time_utc: "2026-07-28T13:00:00Z"
+    description: "Full review embargo lifts (6 a.m. PT per reports); RT 90% Certified Fresh"
+    source_url: "https://www.comicbasics.com/we-finally-know-when-spider-man-brand-new-day-first-reactions-will-go-live/"
+  - time_utc: "2026-07-31T04:00:00Z"
+    description: "US theatrical release Jul 31 (time = midnight ET, approximate; China opened Jul 29)"
+    source_url: "https://ctvnews.ca/entertainment/article/spider-man-brand-new-day-nets-second-best-north-american-opening-ever-with-355-million"
+expected_type: multi-trigger
+notes: "'Spider-Man' also matches other Spider-Man content (games, comics)."

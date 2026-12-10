@@ -1,0 +1,37 @@
+topic_entity: Apple iPhone 18 Pro and iPhone Duo
+aliases:
+- iPhone 18
+- iPhone18
+- 18 Pro
+- 18Pro
+- iPhone Duo
+- the Duo
+- iPhone Fold
+- foldable
+- iPhone Ultra
+- Apple event
+- Surprise and Shine
+- 苹果发布会
+- 折叠屏iPhone
+communities:
+- apple
+- iphone
+- ios
+- applesucks
+languages:
+- en
+- zh
+window_start_utc: '2026-09-02T00:00:00Z'
+window_end_utc: '2026-09-16T00:00:00Z'
+pre_window_days: 14
+candidate_triggers:
+- time_utc: '2026-09-09T17:00:00Z'
+  description: 'Apple ''Surprise and Shine'' event (10 a.m. PT): iPhone 18 Pro/Pro
+    Max (+$100) and foldable iPhone Duo; first event under CEO John Ternus'
+  source_url: https://macrumors.com/2026/09/09/apple-event-live-blog-september-2026/
+- time_utc: '2026-09-12T12:00:00Z'
+  description: iPhone 18 Pro pre-orders open (5 a.m. PT)
+  source_url: https://macrumors.com/2026/09/09/apple-september-2026-event-recap/
+expected_type: multi-trigger
+notes: Hardware launch, but Siri AI features were part of the event; check against
+  DATA.md rule 1 (no AI-company events).

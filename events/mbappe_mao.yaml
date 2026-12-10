@@ -1,0 +1,16 @@
+topic_entity: Kylian Mbappe
+aliases: [Mbappe, Mbappé, Mao Zedong, Chairman Mao, 姆巴佩, 毛泽东, 毛主席]
+communities: [soccer, realmadrid, China, France, LaLiga]
+languages: [en, zh, fr]
+window_start_utc: "2026-10-20T00:00:00Z"
+window_end_utc: "2026-11-03T00:00:00Z"
+pre_window_days: 14
+candidate_triggers:
+  - time_utc: "2026-10-26T12:00:00Z"
+    description: "Clip from The Bridge podcast ('some guy, I think he's a Chinese dictator') circulates widely; Chinese brands drop him (hour approximate)"
+    source_url: "https://www.aljazeera.com/sports/2026/10/27/kylian-mbappe-apologises-after-dictator-comment-angers-chinese-fans"
+  - time_utc: "2026-10-27T11:00:00Z"
+    description: "Mbappe posts apology on social media (before 12:26 Paris time; hour approximate); CCTV pulls La Liga"
+    source_url: "https://www.dhnet.be/dernieres-depeches/2026/10/27/controverse-sur-mao-zedong-mbappe-sincerement-desole-presente-ses-excuses-FXHFBDXMZ5FCJG6D7BZRRMAEEY/"
+expected_type: multi-trigger
+notes: "Backlash is mainly on Chinese platforms; English Reddit volume is small (probe: ~50 on-topic posts on Oct 27)."

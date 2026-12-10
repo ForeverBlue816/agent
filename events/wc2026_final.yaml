@@ -1,0 +1,13 @@
+topic_entity: 2026 FIFA World Cup final
+aliases: [World Cup, WorldCup, WC final, Vincic, Vinčić, Mundial, Copa del Mundo, 世界杯, 世界盃]
+communities: [soccer, football, worldcup, argentina]
+languages: [en, zh, es]
+window_start_utc: "2026-07-12T00:00:00Z"
+window_end_utc: "2026-07-26T00:00:00Z"
+pre_window_days: 14
+candidate_triggers:
+  - time_utc: "2026-07-19T19:00:00Z"
+    description: "Final kicks off (3 p.m. ET, MetLife); Spain beat Argentina 1-0 in extra time; disallowed goals, Enzo Fernandez red card, post-match brawl; referee Slavko Vincic"
+    source_url: "https://www.nbcnewyork.com/world-cup/world-cup-final-2026-date-time-location/"
+expected_type: shock
+notes: "Semifinals on Jul 14 and 15 also fall inside the window. r/argentina is mostly Spanish (lang=other). Replay petition followed the final."

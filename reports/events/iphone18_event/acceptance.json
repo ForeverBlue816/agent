@@ -1,0 +1,106 @@
+{
+ "event": "data/iphone18_event_deid",
+ "window_hours": 336.0,
+ "rows_total": 24985,
+ "rows_in_window": 21197,
+ "on_topic_in_window": 16721,
+ "by_platform": {
+  "reddit": 16721
+ },
+ "by_lang": {
+  "en": 15741,
+  "unknown": 978,
+  "zh": 2
+ },
+ "by_community_top": {
+  "iphone": 8866,
+  "apple": 7564,
+  "ios": 238,
+  "applesucks": 53
+ },
+ "median_on_topic_per_hour": 22.0,
+ "recommended_bin_h": 3,
+ "heavy_accounts": {
+  "n": 1,
+  "share_of_on_topic_rows": 0.021
+ },
+ "authors_both_sides_tool_window": {
+  "Apple 'Surprise and Shine' event (10 a.m. PT): iPhone 18 Pro/Pro Max (+$100) and foldable iPhone Duo; first event under CEO John Ternus": 159,
+  "iPhone 18 Pro pre-orders open (5 a.m. PT)": 625
+ },
+ "account_age_available": 0.0,
+ "null_author_share": 0.053,
+ "empty_text_share": 0.053,
+ "residual_pii_rows": 0,
+ "raw_dir_present": false,
+ "news": {
+  "n": 0,
+  "on_topic": 0
+ },
+ "labels": {
+  "sheets": 0,
+  "filled": []
+ },
+ "verdicts": [
+  {
+   "item": "时间窗内切题帖数",
+   "value": "16721",
+   "requirement": "目标 20000，最低 8000",
+   "result": "勉强"
+  },
+  {
+   "item": "切题帖不少于 1500 条的平台数",
+   "value": "1",
+   "requirement": "目标 3，最低 2",
+   "result": "不达标"
+  },
+  {
+   "item": "语言构成（中文 / 英文）",
+   "value": "2 / 15741",
+   "requirement": "双语事件要求两种语言各不少于 3000",
+   "result": "提示"
+  },
+  {
+   "item": "建议时间粒度（小时）",
+   "value": "3",
+   "requirement": "每格切题帖中位数不少于 30",
+   "result": "勉强"
+  },
+  {
+   "item": "两侧活跃作者：Apple 'Surprise and Shine' event (10 a.m",
+   "value": "159",
+   "requirement": "目标 300，最低 150",
+   "result": "勉强"
+  },
+  {
+   "item": "两侧活跃作者：iPhone 18 Pro pre-orders open (5 a.m. PT",
+   "value": "625",
+   "requirement": "目标 300，最低 150",
+   "result": "达标"
+  },
+  {
+   "item": "账号注册时间可用比例",
+   "value": "0.0",
+   "requirement": "为 0 时水军扫描只能用重复文本信号",
+   "result": "提示"
+  },
+  {
+   "item": "脱敏后残留个人信息的行数",
+   "value": "0",
+   "requirement": "必须为 0",
+   "result": "达标"
+  },
+  {
+   "item": "目录里是否还有 raw/ 原始文件",
+   "value": "False",
+   "requirement": "脱敏目录里不应有",
+   "result": "达标"
+  },
+  {
+   "item": "双人标注完成条数",
+   "value": "0",
+   "requirement": "目标 300",
+   "result": "不达标"
+  }
+ ]
+}
